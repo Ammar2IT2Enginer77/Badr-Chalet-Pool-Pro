@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة إدارة الحجوزات</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .login-box {
+      max-width: 390px;
+      margin: 85px auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 30px;
+      text-align: center;
+    }
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      margin-top: 20px;
+      align-items: start;
+    }
+    .admin-row-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .btn-del-sm {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: none;
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .kpi-box { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
+    .kpi-box span { display: block; font-size: 11.5px; color: var(--muted); }
+    .kpi-box strong { font-size: 15.5px; color: var(--gold); }
+    .qr-card {
+      background: #fff;
+      color: #0a1220;
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      border: 3px solid var(--gold);
+      margin-top: 12px;
+    }
+    #qrPreviewBox { display: flex; justify-content: center; margin: 10px 0; }
+    @media (max-width: 900px) { .admin-grid, .kpi-grid { grid-template-columns: 1fr; } }
+    @media print {
+      body * { visibility: hidden; }
+      #qrPrintableCard, #qrPrintableCard * { visibility: visible; }
+      #qrPrintableCard { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-trigger">
+        <div class="brand-icon">⚙️</div>
+        <div>
+          <h1 id="adminBrandTitle">إدارة الاستراحة والقاعة</h1>
+          <span class="brand-loc">إدارة التقويم • طلبات الحجز • الباقات والحسابات</span>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <a href="index.html" class="nav-cta">👁️ معاينة الموقع</a>
+        <button type="button" id="logoutBtn" class="btn-del-sm" style="display:none; padding:9px 14px;">🔒 خروج</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container" id="loginSection">
+    <div class="login-box">
+      <div style="font-size:38px; margin-bottom:10px;">🔐</div>
+      <h2 style="color:var(--cream); margin-bottom:6px;">دخول الإدارة</h2>
+      <p style="color:var(--muted); font-size:13.5px; margin-bottom:16px;">أدخل رمز المرور للتحكم بتقويم الحجوزات والباقات</p>
+      <input type="password" id="adminPassInput" class="form-input" placeholder="رمز المرور">
+      <button type="button" id="loginBtn" class="btn-primary" style="width:100%;">دخول لوحة التحكم</button>
+    </div>
+  </div>
+
+  <main class="container" id="adminDashboard" style="display:none; padding-top:20px;">
+    <div class="panel-card" style="padding:14px 18px;">
+      <strong id="cloudStatusBadge" style="font-size:14px;">جاري فحص الاتصال...</strong>
+    </div>
+
+    <div class="admin-grid">
+      <!-- العمود الأيمن: إدارة تقويم الأيام + الباقات -->
+      <div>
+        <div class="panel-card" style="margin-bottom:22px;">
+          <h3 style="color:var(--gold); margin-bottom:12px;">📅 قفل وفتح أيام التقويم</h3>
+          <div class="cal-header">
+            <button type="button" class="cal-nav-btn" id="adminPrevMonth">→ السابق</button>
+            <h4 id="adminCalTitle">الشهر</h4>
+            <button type="button" class="cal-nav-btn" id="adminNextMonth">التالي ←</button>
+          </div>
+          <div class="cal-weekdays">
+            <span>سبت</span><span>أحد</span><span>إثنين</span><span>ثلاثاء</span><span>أربعاء</span><span>خميس</span><span>جمعة</span>
+          </div>
+          <div class="cal-days" id="adminCalDays"></div>
+
+          <div id="dateEditorBox" style="display:none; margin-top:16px; padding-top:14px; border-top:1px dashed var(--border);">
+            <p style="font-size:13.5px; margin-bottom:8px;">تعديل يوم: <strong id="selectedAdminDateLabel" style="color:var(--gold);"></strong></p>
+            <select id="adminDateStatus" class="form-input">
+              <option value="available">🟢 متاح للحجز</option>
+              <option value="partial">🟠 محجوز فترة واحدة فقط</option>
+              <option value="booked">🔴 محجوز بالكامل (مقفل)</option>
+            </select>
+            <input type="text" id="adminDateNote" class="form-input" placeholder="ملاحظة داخلية (اسم المستأجر مثلاً - لا تظهر للزبائن)">
+            <button type="button" id="saveDateStatusBtn" class="btn-primary" style="width:100%;">💾 حفظ حالة اليوم</button>
+          </div>
+        </div>
+
+        <div class="panel-card" style="margin-bottom:22px;">
+          <h3 style="color:var(--gold); margin-bottom:12px;">🏷️ الباقات والفترات</h3>
+          <form id="packageForm" style="margin-bottom:14px;">
+            <input type="text" id="pkgName" class="form-input" placeholder="اسم الباقة (مثال: الفترة المسائية)" required>
+            <div class="form-row-2">
+              <input type="text" id="pkgHours" class="form-input" placeholder="الساعات (5م - 12ص)" required>
+              <input type="number" id="pkgPrice" class="form-input" placeholder="السعر" required>
+            </div>
+            <input type="text" id="pkgBadge" class="form-input" placeholder="شارة (اختياري: الأكثر طلباً)">
+            <input type="text" id="pkgDesc" class="form-input" placeholder="وصف مختصر للمرافق المشمولة">
+            <button type="submit" class="btn-primary" style="width:100%;">+ إضافة باقة</button>
+          </form>
+          <div id="adminPackagesList"></div>
+        </div>
+      </div>
+
+      <!-- العمود الأيسر: سجل الطلبات + البنوك + QR -->
+      <div>
+        <div class="panel-card" style="margin-bottom:22px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <h3 style="color:var(--gold);">📊 سجل طلبات الحجز وسندات العربون</h3>
+            <button type="button" id="refreshBookingsBtn" class="copy-btn">🔄 تحديث</button>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-box"><span>إجمالي الطلبات</span><strong id="kpiTotalBookings">0</strong></div>
+            <div class="kpi-box"><span>الحجوزات المؤكدة</span><strong id="kpiConfirmedBookings">0</strong></div>
+            <div class="kpi-box"><span>مجموع العربون المؤكد</span><strong id="kpiDepositsSum">0</strong></div>
+          </div>
+          <div id="adminBookingsList"></div>
+        </div>
+
+        <div class="panel-card" style="margin-bottom:22px;">
+          <h3 style="color:var(--gold); margin-bottom:12px;">🏦 الحسابات البنكية والمحافظ</h3>
+          <form id="bankForm" style="margin-bottom:14px;">
+            <input type="text" id="bankNameInput" class="form-input" placeholder="اسم البنك / المحفظة" required>
+            <div class="form-row-2">
+              <input type="text" id="bankAccountInput" class="form-input" placeholder="رقم الحساب" required>
+              <input type="text" id="bankHolderInput" class="form-input" placeholder="اسم صاحب الحساب" required>
+            </div>
+            <button type="submit" class="btn-primary" style="width:100%;">+ إضافة حساب بنكي</button>
+          </form>
+          <div id="adminBanksList"></div>
+        </div>
+
+        <div class="panel-card">
+          <h3 style="color:var(--gold); margin-bottom:10px;">📱 بطاقة QR للموقع (للبوابة والإعلانات)</h3>
+          <input type="url" id="qrBaseUrl" class="form-input" placeholder="رابط الموقع المنشور">
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" id="generateQrBtn" class="btn-outline">🔄 تحديث QR</button>
+            <button type="button" id="printQrBtn" class="btn-primary">🖨️ طباعة البطاقة</button>
+          </div>
+          <div class="qr-card" id="qrPrintableCard">
+            <h4 id="qrCardTitle">شاليه ومسبح البدر</h4>
+            <p style="font-size:12.5px; color:#0284c7; font-weight:700;">امسح الكود لمعاينة التواريخ المتاحة والحجز المباشر</p>
+            <div id="qrPreviewBox"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/cloud.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>شاليه ومسبح البدر | الحجز المباشر</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-trigger" id="brandLogoTrigger">
+        <div class="brand-icon" id="brandEmoji">🏊</div>
+        <div>
+          <h1 id="brandNameTitle">شاليه ومسبح البدر</h1>
+          <span class="brand-loc" id="brandLocationText">📍 متاح للحجز اليومي والسهرات العائلية</span>
+        </div>
+      </div>
+
+      <nav class="header-nav">
+        <a href="#gallerySection" class="nav-pill">المرافق والصور</a>
+        <a href="#packagesSection" class="nav-pill">الباقات والأسعار</a>
+        <a href="#bookingSection" class="nav-cta">📅 احجز يومك الآن</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero-section">
+    <div class="hero-overlay"></div>
+    <div class="container hero-content">
+      <span class="hero-tag" id="heroTag">✨ خصوصية تامة • مسبح خاص • قاعة مناسبات</span>
+      <h2 id="heroTitle">احجز يومك المثالي في واحة الفخامة والهدوء</h2>
+      <p id="heroSubtitle">تصفح الباقات والصور، اختر اليوم المتاح من التقويم المباشر، وأكّد حجزك بالعربون عبر واتساب خلال دقيقة.</p>
+      <div class="hero-actions">
+        <a href="#bookingSection" class="btn-primary">📅 فحص الأيام المتاحة والحجز</a>
+        <a href="#packagesSection" class="btn-outline">🏷️ استعراض الباقات</a>
+      </div>
+      <div class="features-strip" id="featuresStrip"></div>
+    </div>
+  </section>
+
+  <section class="container section-block" id="gallerySection">
+    <div class="section-head">
+      <div>
+        <h3>📸 المرافق والمساحات</h3>
+        <p>نظرة قريبة على الاستراحة والمسبح والقاعة قبل حجز موعدك</p>
+      </div>
+    </div>
+    <div class="gallery-grid" id="galleryGrid"></div>
+  </section>
+
+  <section class="container section-block" id="packagesSection">
+    <div class="section-head">
+      <div>
+        <h3>🏷️ الباقات والفترات المتاحة</h3>
+        <p>اختر الفترة المناسبة ليتم احتساب العربون وتجهيز الحجز تلقائياً</p>
+      </div>
+    </div>
+    <div class="packages-grid" id="packagesGrid"></div>
+  </section>
+
+  <section class="container section-block" id="bookingSection">
+    <div class="section-head">
+      <div>
+        <h3>📅 تقويم التوفر وتأكيد الحجز</h3>
+        <p>الأيام الخضراء متاحة مباشرة — اضغط على اليوم المطلوب لتحديده</p>
+      </div>
+    </div>
+
+    <div class="booking-layout">
+      <!-- التقويم -->
+      <div class="panel-card">
+        <div class="cal-header">
+          <button type="button" class="cal-nav-btn" id="prevMonthBtn">→ السابق</button>
+          <h4 id="calMonthTitle">الشهر</h4>
+          <button type="button" class="cal-nav-btn" id="nextMonthBtn">التالي ←</button>
+        </div>
+
+        <div class="cal-weekdays">
+          <span>سبت</span><span>أحد</span><span>إثنين</span><span>ثلاثاء</span><span>أربعاء</span><span>خميس</span><span>جمعة</span>
+        </div>
+        <div class="cal-days" id="calDaysGrid"></div>
+
+        <div class="cal-legend">
+          <span class="legend-item"><span class="legend-dot" style="background:var(--green);"></span> متاح للحجز</span>
+          <span class="legend-item"><span class="legend-dot" style="background:var(--amber);"></span> محجوز فترة واحدة</span>
+          <span class="legend-item"><span class="legend-dot" style="background:var(--red);"></span> محجوز بالكامل</span>
+        </div>
+      </div>
+
+      <!-- نموذج الحجز والعربون -->
+      <div class="panel-card">
+        <h4 style="color:var(--gold); font-size:18px; margin-bottom:14px;">📝 تفاصيل الحجز ودفع العربون</h4>
+
+        <label class="field-label">التاريخ المختار من التقويم:</label>
+        <input type="text" id="selectedDateInput" class="form-input" placeholder="اضغط على يوم متاح في التقويم" readonly>
+
+        <div class="form-row-2">
+          <div>
+            <label class="field-label">الاسم الكريم:</label>
+            <input type="text" id="customerName" class="form-input" placeholder="اسم صاحب الحجز">
+          </div>
+          <div>
+            <label class="field-label">رقم الجوال:</label>
+            <input type="tel" id="customerPhone" class="form-input" placeholder="77xxxxxxx">
+          </div>
+        </div>
+
+        <label class="field-label">عدد الضيوف التقريبي:</label>
+        <input type="text" id="guestsCount" class="form-input" placeholder="مثال: 25 شخص / عائلتين">
+
+        <label class="field-label">إضافات اختيارية (يمكنك اختيار أكثر من خيار):</label>
+        <div class="addons-pills" id="addonsContainer"></div>
+
+        <div class="deposit-summary-box">
+          <div class="summary-row"><span>الباقة المختارة:</span><strong id="sumPackageName">—</strong></div>
+          <div class="summary-row"><span>إجمالي التكلفة:</span><strong id="sumTotalPrice">0</strong></div>
+          <div class="summary-row highlight"><span>العربون المطلوب لتأكيد الحجز:</span><strong id="sumDepositAmount">0</strong></div>
+        </div>
+
+        <label class="field-label">حسابات التحويل البنكي / المحافظ:</label>
+        <div id="bankAccountsBox"></div>
+
+        <label class="field-label">البنك / المحفظة المحوّل إليها:</label>
+        <select id="selectedBankSelect" class="form-input"></select>
+
+        <label class="upload-box" for="depositReceiptInput">
+          <span>📤 إرفاق صورة سند العربون (اختياري الآن)</span>
+        </label>
+        <input type="file" id="depositReceiptInput" accept="image/*" style="display:none;">
+        <div id="depositReceiptStatus" style="font-size:12px; color:#4ade80; text-align:center;"></div>
+        <div id="depositReceiptPreview" style="text-align:center; margin-bottom:10px;"></div>
+
+        <label class="field-label">ملاحظات إضافية:</label>
+        <input type="text" id="bookingNotes" class="form-input" placeholder="أي طلبات خاصة أو وقت الوصول...">
+
+        <button type="button" id="submitBookingBtn" class="whatsapp-btn">
+          <span>📲 إرسال طلب الحجز عبر واتساب</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p><strong id="footerBrand">شاليه ومسبح البدر</strong> • تطوير <strong id="footerDev">Ammar Mofleh</strong></p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/cloud.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
